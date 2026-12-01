@@ -2429,22 +2429,35 @@
           <div style="background:#fff;border-radius:10px;padding:16px 20px;box-shadow:0 1px 2px rgba(16,36,58,.04);">
             <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:14px;">
               <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;">
-                <div style="font-size:15px;font-weight:700;color:#1e2939;display:flex;align-items:center;gap:8px;">Danh sách văn bản<span style="font-size:12px;font-weight:600;color:#344054;background:#f2f4f7;border-radius:12px;padding:2px 9px;">{{ khoCount }}</span></div>
+                <div style="font-size:14px;font-weight:700;color:#1e2939;">Danh sách văn bản: {{ khoCount }} văn bản</div>
                 <sc-if value="{{ khoRefetchShow }}" hint-placeholder-val="{{ false }}">
-                  <div style="display:flex;align-items:center;gap:6px;font-size:12.5px;color:#667085;"><span class="ic" style="font-size:16px;">schedule</span>Đã lấy dữ liệu lúc {{ khoFetchAt }}<span style="color:#d0d5dd;">|</span><span onclick="{{ khoFetch }}" title="Lấy lại toàn bộ văn bản từ các nguồn. Dữ liệu hiện có sẽ bị xóa." style="display:inline-flex;align-items:center;gap:3px;color:#2f2fd0;font-weight:600;cursor:pointer;"><span class="ic" style="font-size:16px;">refresh</span>Tìm kiếm lại</span></div>
+                  <div style="font-size:12.5px;color:#98a2b3;">Đã lấy dữ liệu lúc {{ khoFetchAt }}</div>
                 </sc-if>
                 <sc-if value="{{ khoReadOnly }}" hint-placeholder-val="{{ false }}">
                   <div style="display:flex;align-items:center;gap:5px;font-size:12.5px;color:#667085;"><span class="ic" style="font-size:16px;">visibility</span>{{ khoReadOnlyT }}</div>
                 </sc-if>
               </div>
-              <div style="display:flex;gap:8px;flex-wrap:wrap;">
-                <button style="height:34px;border:1px solid #d0d5dd;background:#fff;cursor:pointer;font-family:inherit;font-size:13px;font-weight:600;color:#1e2939;padding:0 12px;border-radius:6px;display:flex;align-items:center;gap:6px;"><span class="ic" style="font-size:18px;color:#475467;">ios_share</span>Xuất</button>
-                <sc-if value="{{ khoCanEdit }}" hint-placeholder-val="{{ true }}">
-                <button onclick="{{ khoManual }}" title="Thêm văn bản còn thiếu: nhập tay hoặc nhập từ Excel" style="height:34px;border:1px solid #d0d5dd;background:#fff;cursor:pointer;font-family:inherit;font-size:13px;font-weight:600;color:#1e2939;padding:0 12px;border-radius:6px;display:flex;align-items:center;gap:6px;"><span class="ic" style="font-size:18px;color:#475467;">add</span>Thêm mới văn bản</button>
-                </sc-if>
+              <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
                 <sc-if value="{{ khoFetchShow }}" hint-placeholder-val="{{ false }}">
-                <button onclick="{{ khoFetch }}" title="{{ khoFetchTip }}" style="height:34px;border:0;background:#2f2fd0;cursor:pointer;font-family:inherit;font-size:13px;font-weight:600;color:#fff;padding:0 14px;border-radius:6px;display:flex;align-items:center;gap:6px;" style-hover="background:#2323b0;"><span class="ic" style="font-size:18px;">travel_explore</span>Tìm kiếm VB từ nhiều nguồn</button>
+                <button onclick="{{ khoFetch }}" title="{{ khoFetchTip }}" style="height:34px;border:0;background:#2f2fd0;cursor:pointer;font-family:inherit;font-size:13px;font-weight:600;color:#fff;padding:0 14px;border-radius:6px;display:flex;align-items:center;gap:6px;" style-hover="background:#2323b0;"><span class="ic" style="font-size:18px;">search</span>Tìm kiếm VB từ nhiều nguồn</button>
                 </sc-if>
+                <sc-if value="{{ khoRefetchShow }}" hint-placeholder-val="{{ false }}">
+                <button onclick="{{ khoFetch }}" title="Lấy lại toàn bộ văn bản từ các nguồn. Dữ liệu hiện có sẽ bị xóa." style="height:34px;border:0;background:#2f2fd0;cursor:pointer;font-family:inherit;font-size:13px;font-weight:600;color:#fff;padding:0 14px;border-radius:6px;display:flex;align-items:center;gap:6px;" style-hover="background:#2323b0;"><span class="ic" style="font-size:18px;">search</span>Tìm kiếm lại</button>
+                </sc-if>
+                <sc-if value="{{ khoCanEdit }}" hint-placeholder-val="{{ true }}">
+                <button onclick="{{ khoManual }}" title="Thêm văn bản còn thiếu: nhập tay hoặc nhập từ Excel" style="height:34px;border:0;background:#2f2fd0;cursor:pointer;font-family:inherit;font-size:13px;font-weight:600;color:#fff;padding:0 14px;border-radius:6px;display:flex;align-items:center;gap:6px;" style-hover="background:#2323b0;"><span class="ic" style="font-size:18px;">add</span>Thêm mới văn bản</button>
+                </sc-if>
+                <div style="position:relative;">
+                  <button onclick="{{ khoKebabToggle }}" title="Thao tác khác" style="height:34px;width:34px;border:1px solid {{ khoKebabBd }};background:#fff;cursor:pointer;border-radius:6px;display:flex;align-items:center;justify-content:center;color:#344054;"><span class="ic" style="font-size:20px;">more_vert</span></button>
+                  <sc-if value="{{ khoKebabOpen }}" hint-placeholder-val="{{ false }}">
+                    <div style="position:absolute;right:0;top:40px;z-index:30;background:#fff;border:1px solid #eaecf0;border-radius:8px;box-shadow:0 8px 24px rgba(16,36,58,.14);padding:6px 0;min-width:170px;">
+                      <div onclick="{{ khoExportXls }}" style="display:flex;align-items:center;gap:8px;padding:8px 14px;font-size:13px;color:#1e2939;cursor:pointer;white-space:nowrap;" style-hover="background:#f5f7fb;"><span class="ic" style="font-size:17px;color:#475467;">description</span>Xuất Excel</div>
+                      <sc-if value="{{ khoResetShow }}" hint-placeholder-val="{{ false }}">
+                      <div onclick="{{ khoResetData }}" style="display:flex;align-items:center;gap:8px;padding:8px 14px;font-size:13px;color:#1e2939;cursor:pointer;white-space:nowrap;" style-hover="background:#f5f7fb;"><span class="ic" style="font-size:17px;color:#475467;">refresh</span>Reset dữ liệu</div>
+                      </sc-if>
+                    </div>
+                  </sc-if>
+                </div>
               </div>
             </div>
 
@@ -4782,7 +4795,9 @@ class Component extends DCLogic {
     const aRows = {}; dm.forEach(d=>{ aRows[d.id] = { docId:d.id, hl:norm(d.hl), kn:'Không cần xử lý', lyDo:'', ghiChu:'', src:'auto' }; });
     ht.forEach(d=>{ aRows[d.id+'@'+HT] = { ...uRows[d.id], docId:d.id, src:'dv', srcDv:HT }; });
     Object.assign(this.state, {
-      khoData: { [KY]: { csdl:[ ...dm, ...ht ], heThong:[], tCsdl:T, tHt:'', fetched:{ DM:T, [HT]:T } } },
+      // VB của Đầu mối KHÔNG nạp sẵn: vào DS VB HTH là trống, nhấn "Tìm kiếm VB từ nhiều nguồn" mới trả về (lấy đúng bộ dm này để Kết quả HTH mẫu vẫn khớp)
+      khoData: { [KY]: { csdl:[ ...ht ], heThong:[], tCsdl:T, tHt:'', fetched:{ [HT]:T } } },
+      khoSeed: { [KY]: { DM: dm } },
       kq: { [KY]: { pub:false,
         units: { [HT]: { created:true, st:'gui', rows:uRows, n:ht.length, at:'02/11/2026', sentAt:'03/11/2026', rstx:rstx(HT), rstxAt:'02/11/2026' } },
         dm: { created:true, rows:aRows, n:Object.keys(aRows).length, at:'03/11/2026', aggAt:'03/11/2026', aggN:ht.length, aggDm:dm.length, aggUnits:[HT], aggWait:[], rstx:rstx('Bộ Tư pháp'), rstxAt:'03/11/2026' } } }
@@ -6173,7 +6188,8 @@ class Component extends DCLogic {
       if(!KY){ alert('Vui lòng chọn Kỳ hệ thống hóa trước.'); return; }
       if(fetchedAt && !confirm('Tìm kiếm lại sẽ xóa toàn bộ dữ liệu hiện có'+(GUI ? ' của '+DV : '')+' trong kỳ '+KY+' (văn bản, lĩnh vực, văn bản thêm tay) và lấy lại dữ liệu mới từ các nguồn. Tiếp tục?')) return;
       const now = new Date(); const time = TODAY+' '+now.toTimeString().slice(0,5); const seq = now.getTime();
-      const nay = this.khoAutoGan(this.khoSampleNay('Bộ Tư pháp', seq), 'kythis', time);
+      const seedDm = !GUI ? ((s.khoSeed||{})[KY]||{}).DM : null;   // kỳ có dữ liệu mẫu: Đầu mối lấy về đúng bộ VB mẫu
+      const nay = seedDm && seedDm.length ? seedDm : this.khoAutoGan(this.khoSampleNay('Bộ Tư pháp', seq), 'kythis', time);
       // VB kỳ trước = Mẫu 03 kết quả đã công bố của Kỳ trước (chọn ở Danh mục kỳ; "Không có" thì không lấy). Đầu mối: theo Cơ quan chủ trì ST; Đơn vị: theo ĐV tham mưu ST (lưu khi công bố)
       const truoc = prevKy ? this.khoAutoGan(this.khoSampleTruoc(prevKy, seq, lvNames, dvOfLv), 'truoc', time) : [];
       const mine0 = (d)=>!GUI || d.dv2===DV;
@@ -6445,7 +6461,28 @@ class Component extends DCLogic {
       khoSub: s.khoSub || '',
       isKhoGan: s.screen==='doclist' && !s.ktView && s.khoSub==='gan',
       khoLuongN: luong, khoLuongText: (GUI ? 'Đơn vị tự lấy văn bản của đơn vị' : 'Đầu mối lấy văn bản của Bộ'),
-      khoFetch: fetchNow, khoFetchShow: canFetch && !fetchedAt, khoRefetchShow: canFetch && !!fetchedAt, khoFetchAt: fetchedAt,
+      khoFetch: ()=>{ this.setState({ khoKebab:false }); fetchNow(); }, khoFetchShow: canFetch && !fetchedAt, khoRefetchShow: canFetch && !!fetchedAt, khoFetchAt: fetchedAt,
+      // ---- Menu ⋮: Xuất Excel, Reset dữ liệu (đưa danh sách về trống để đi lại luồng từ đầu)
+      khoKebabOpen: !!s.khoKebab, khoKebabBd: s.khoKebab ? '#2f2fd0' : '#d0d5dd',
+      khoKebabToggle: ()=>this.setState(st=>({ khoKebab: !st.khoKebab })),
+      khoExportXls: ()=>{ this.setState({ khoKebab:false }); alert('Prototype: xuất Excel '+khoRows.length+' văn bản đang hiển thị (không tạo tệp thật).'); },
+      khoResetShow: canFetch && !!fetchedAt,
+      khoResetData: ()=>{
+        this.setState({ khoKebab:false });
+        if(!confirm('Xóa toàn bộ dữ liệu'+(GUI ? ' của '+DV : '')+' trong kỳ '+KY+' (văn bản, lĩnh vực đã gán, văn bản thêm tay)? Danh sách sẽ trở về trống, cần nhấn "Tìm kiếm VB từ nhiều nguồn" để lấy lại dữ liệu.')) return;
+        this.setState(st=>{
+          const kd = { ...(st.khoData||{}) }; const cur = { csdl:[], heThong:[], tCsdl:'', tHt:'', ...(kd[KY]||store) }; delete cur.demo;
+          const fm = { ...(cur.fetched||{}) };
+          if(fm['*']){ const t0 = fm['*']; delete fm['*']; dvAll.forEach(u=>{ fm[u] = t0; }); fm.DM = t0; }
+          delete fm[GUI ? DV : 'DM']; cur.fetched = fm;
+          const keep = (d)=>ownOf(d)!==ME;
+          const removed = [ ...cur.csdl, ...cur.heThong ].filter(d=>!keep(d)).map(d=>d.id);
+          cur.csdl = cur.csdl.filter(keep); cur.heThong = cur.heThong.filter(keep);
+          kd[KY] = cur;
+          const o = { ...(st.khoOv||{}) }; const ed = { ...(st.khoEdit||{}) }; removed.forEach(id=>{ delete o[id]; delete ed[id]; });
+          return { khoData:kd, khoOv:o, khoEdit:ed, khoSel:{}, khoF:{} };
+        });
+      },
       khoFetchTip: GUI ? 'Lấy văn bản của '+DV+' (level 2) từ CSDL quốc gia và văn bản kỳ trước trên hệ thống' : 'Lấy toàn bộ văn bản của Bộ (level 1) từ CSDL quốc gia và văn bản kỳ trước trên hệ thống',
       khoCanEdit: canFetch, khoReadOnly: !canFetch,
       khoReadOnlyT: '',
