@@ -16,7 +16,8 @@
 .mi.act{background:#16325c;margin:4px 6px;border-radius:8px;color:#fff;padding:13px 16px}
 .main{flex:1;min-width:0;padding:22px 32px}
 .bc{font-size:13px;color:#667085;margin-bottom:8px}.bc u{color:#667085}
-h1{margin:0 0 14px;font-size:20px;color:#10243a}
+h1{margin:0 0 14px;font-size:20px;color:#10243a;display:flex;align-items:center;gap:10px}
+.bk{display:inline-flex;align-items:center;cursor:pointer;font-size:20px;line-height:1;color:#344054}.bk:hover{color:#1d39c4}
 .card{background:#fff;border-radius:10px;padding:20px 24px}
 .tabs{display:flex;gap:28px;border-bottom:1px solid #eaecf0;margin-bottom:18px}
 .tab{padding:0 2px 10px;font-weight:600;color:#667085;cursor:pointer;font-size:14px}
@@ -57,6 +58,9 @@ td.c{text-align:center}td.r{text-align:right}
 .diff table td,.diff table th{background:#fff}
 .muted{color:#98a2b3}
 .hl{font-weight:600;color:#1e2939}
+.sub{padding:11px 22px 11px 56px;font-size:14.5px;color:#c5cdd8;cursor:pointer}
+.sub.act{background:#16325c;margin:2px 6px;border-radius:8px;color:#fff;padding-left:50px}
+.grp{background:#08152a}
 .emb .top,.emb .side{display:none}.emb .wrap{height:auto;min-height:100vh}
 </style></head><body><script>if(window.self!==window.top)document.documentElement.classList.add("emb")</script>
 <div class="top"><span class="ic">menu_open</span><div class="logo"><span class="ic">star</span></div><b>PHẦN MỀM HỖ TRỢ KIỂM TRA, RÀ SOÁT VBQPPL</b><span class="sp"></span><span class="ic">notifications</span><span class="ic">settings</span><div class="av">NA</div><div style="line-height:1.2"><div style="font-weight:600">Nguyễn Thị An</div><div style="font-size:11px;color:#8fa0b6">Đầu mối · Bộ tư pháp</div></div></div>
@@ -68,13 +72,15 @@ td.c{text-align:center}td.r{text-align:right}
  <div class="mi"><span class="ic">insights</span>Báo cáo thống kê<span class="ic ex">expand_more</span></div>
  <div class="mi"><span class="ic">rule</span>Kết quả rà soát</div>
  <div class="mi"><span class="ic">bar_chart</span>Thống kê số liệu</div>
- <div class="mi act"><span class="ic">inventory_2</span>Kho dữ liệu kết quả</div>
+ <div class="mi" style="color:#fff"><span class="ic">inventory_2</span>Kho dữ liệu kết quả<span class="ic ex">expand_less</span></div>
+ <div class="grp"><div class="sub" id="sb1" onclick="go(1)">Rà soát chuyên đề</div><div class="sub" id="sb3" onclick="go(3)">Tổng rà soát</div></div>
 </div>
 <div class="main" id="main"></div>
 </div>
 <script>
 const S=new URLSearchParams(location.search).get('s')||'1';
 const ME='Bộ Tư pháp';
+document.getElementById(+S<=2?'sb1':'sb3').classList.add('act');
 const CD=[
  {t:'Rà soát VBQPPL về đất đai theo Luật Đất đai 2024',y:2025,cq:ME,f:'KQ_RS_DatDai_2025.xlsx',pub:true,d:'12/03/2026'},
  {t:'Rà soát VBQPPL về xử lý vi phạm hành chính',y:2025,cq:ME,f:'KQ_RS_XLVPHC.pdf',pub:false,d:'05/02/2026'},
@@ -99,7 +105,7 @@ const acts=r=>`<div class="acts"><span class="ab v" title="Xem chi tiết"><span
 const pag=n=>`<div class="pg">Hiển thị 1 đến ${n} của ${n} mục <span class="ic muted">chevron_left</span><span class="n">1</span><span class="ic muted">chevron_right</span><span style="border:1px solid #d0d5dd;border-radius:6px;padding:3px 9px">10 / page</span></div>`;
 function filt(a){return scope=='me'?a.filter(r=>r.cq===ME):a.filter(r=>r.cq!==ME&&r.pub)}
 function s1(){const L=filt(CD);
-M.innerHTML=bc('Rà soát chuyên đề')+`<h1>Kho dữ liệu kết quả</h1><div class="card">${tabs(1)}
+M.innerHTML=bc('Rà soát chuyên đề')+`<h1>Rà soát chuyên đề</h1><div class="card">
 <div class="row">
  <div class="f" style="flex:1"><label>Từ khóa</label><input placeholder="Nhập tên chuyên đề"></div>
  <div class="f" style="width:150px"><label>Năm thực hiện</label><select><option></option><option>2026</option><option>2025</option><option>2024</option></select></div>
@@ -111,7 +117,7 @@ M.innerHTML=bc('Rà soát chuyên đề')+`<h1>Kho dữ liệu kết quả</h1><
 ${L.map((r,i)=>`<tr><td class="c">${i+1}</td><td><span class="lnk">${r.t}</span></td><td class="c">${r.y}</td><td>${r.cq}</td><td><span class="lnk" style="font-weight:500"><span class="ic" style="font-size:16px">attach_file</span>${r.f}</span></td><td class="c"><span class="tag">${r.pub?'Công khai':'Nội bộ'}</span></td><td class="c">${r.d}</td><td>${acts(r)}</td></tr>`).join('')}
 </table>${pag(L.length)}</div>`}
 function s2(){
-M.innerHTML=bc('<u>Rà soát chuyên đề</u> / Thêm mới')+`<h1>Thêm mới kết quả rà soát chuyên đề</h1><div class="card">
+M.innerHTML=bc('<u>Rà soát chuyên đề</u> / Thêm mới')+`<h1><span class="bk" onclick="go(1)" title="Quay lại">&#8592;</span>Thêm mới kết quả rà soát chuyên đề</h1><div class="card">
 <div class="grid2">
  <div class="f" style="grid-column:1/3"><label>Tên chuyên đề <span class="req">*</span></label><input placeholder="Nhập tên chuyên đề"></div>
  <div class="f"><label>Năm thực hiện <span class="req">*</span></label><input value="2026"></div>
@@ -124,7 +130,7 @@ M.innerHTML=bc('<u>Rà soát chuyên đề</u> / Thêm mới')+`<h1>Thêm mới 
 </div>
 <div class="foot"><button class="btn" onclick="go(1)">Hủy</button><button class="btn p"><span class="ic">save</span>Lưu</button></div></div>`}
 function s3(){const L=filt(TR);
-M.innerHTML=bc('Tổng rà soát')+`<h1>Kho dữ liệu kết quả</h1><div class="card">${tabs(2)}
+M.innerHTML=bc('Tổng rà soát')+`<h1>Tổng rà soát</h1><div class="card">
 <div class="row">
  <div class="f" style="flex:1"><label>Đợt tổng rà soát</label><select><option></option><option>Tổng rà soát hệ thống VBQPPL 2025</option></select></div>
  <div class="f" style="width:240px"><label>Loại báo cáo</label><select><option></option><option>Báo cáo tình hình</option><option>Báo cáo kết quả tổng rà soát</option></select></div>
@@ -136,7 +142,7 @@ M.innerHTML=bc('Tổng rà soát')+`<h1>Kho dữ liệu kết quả</h1><div cla
 ${L.map((r,i)=>`<tr><td class="c">${i+1}</td><td><span class="lnk">${r.dot}</span></td><td>${r.cq}</td><td class="c"><span class="tag">${r.pub?'Công khai':'Nội bộ'}</span></td><td class="c">${r.d}</td><td>${acts(r)}</td></tr>`).join('')}
 </table>${pag(L.length)}</div>`}
 function s4(){const lech=new URLSearchParams(location.search).get('x');
-M.innerHTML=bc('<u>Tổng rà soát</u> / Thêm mới')+`<h1>Thêm mới kết quả tổng rà soát</h1><div class="card">
+M.innerHTML=bc('<u>Tổng rà soát</u> / Thêm mới')+`<h1><span class="bk" onclick="go(3)" title="Quay lại">&#8592;</span>Thêm mới kết quả tổng rà soát</h1><div class="card">
 <div class="grid2">
  <div class="f"><label>Đợt tổng rà soát <span class="req">*</span></label><select><option>Tổng rà soát hệ thống VBQPPL 2025</option></select></div>
  <div class="f"><label>Cơ quan</label><input readonly value="${ME}"></div>
