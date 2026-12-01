@@ -423,8 +423,11 @@
         <iframe src="tkkq.html" title="Thống kê kết quả HTH" style="display:block;width:100%;height:calc(100vh - 64px);border:0;"></iframe>
       </sc-if>
 
-      <sc-if value="{{ isKho }}" hint-placeholder-val="{{ false }}">
-        <iframe src="kho.html" title="Kho dữ liệu kết quả" style="display:block;width:100%;height:calc(100vh - 64px);border:0;"></iframe>
+      <sc-if value="{{ isKhoCd }}" hint-placeholder-val="{{ false }}">
+        <iframe src="kho.html?s=1" title="Rà soát chuyên đề" style="display:block;width:100%;height:calc(100vh - 64px);border:0;"></iframe>
+      </sc-if>
+      <sc-if value="{{ isKhoTr }}" hint-placeholder-val="{{ false }}">
+        <iframe src="kho.html?s=3" title="Tổng rà soát" style="display:block;width:100%;height:calc(100vh - 64px);border:0;"></iframe>
       </sc-if>
 
       <sc-if value="{{ isStats }}" hint-placeholder-val="{{ false }}">
@@ -1252,7 +1255,7 @@
         <div style="padding:24px 32px 48px;">
           <div style="margin-bottom:18px;">
             <div style="font-size:12px;color:#6b7a8d;font-weight:500;margin-bottom:5px;display:flex;align-items:center;gap:6px;">
-              <span>Quy trình hệ thống hóa</span>
+              <span>Quản lý danh mục</span>
               <sc-if value="{{ sxInForm }}" hint-placeholder-val="{{ false }}"><span class="ic" style="font-size:14px;">chevron_right</span><span onclick="{{ closeSxForm }}" style="color:#0e4c8f;cursor:pointer;font-weight:600;">Cấu hình tiêu chí sắp xếp</span><span class="ic" style="font-size:14px;">chevron_right</span><span>{{ sxFormCrumb }}</span></sc-if>
             </div>
             <h1 style="margin:0;font-size:23px;font-weight:700;color:#10243a;">Cấu hình tiêu chí sắp xếp</h1>
@@ -3944,8 +3947,7 @@
                   <sc-raw-th style="padding:12px 16px;font-weight:600;width:44px;text-align:center;"><input type="checkbox" style="width:16px;height:16px;cursor:pointer;accent-color:#2f54eb;"></sc-raw-th>
                   <sc-raw-th style="padding:12px 16px;font-weight:600;width:60px;text-align:center;">STT</sc-raw-th>
                   <sc-raw-th style="padding:12px 16px;font-weight:600;">Loại kết quả rà soát</sc-raw-th>
-                  <sc-raw-th style="padding:12px 16px;font-weight:600;width:130px;text-align:center;">Số văn bản</sc-raw-th>
-                  <sc-raw-th style="padding:12px 16px;font-weight:600;width:120px;text-align:center;">Thao tác</sc-raw-th>
+                  <sc-raw-th style="padding:12px 16px;font-weight:600;width:100px;text-align:center;white-space:nowrap;">Thao tác</sc-raw-th>
                 </sc-raw-tr></sc-raw-thead>
                 <sc-raw-tbody>
                   <sc-for list="{{ tcRows }}" as="rec" hint-placeholder-count="5">
@@ -3953,8 +3955,7 @@
                       <sc-raw-td style="padding:13px 16px;text-align:center;"><input type="checkbox" style="width:16px;height:16px;cursor:pointer;accent-color:#2f54eb;"></sc-raw-td>
                       <sc-raw-td style="padding:13px 16px;text-align:center;color:#2f54eb;font-weight:600;">{{ rec.stt }}</sc-raw-td>
                       <sc-raw-td style="padding:13px 16px;color:#1e2939;font-weight:500;line-height:1.45;"><span onclick="{{ rec.open }}" style="cursor:pointer;" style-hover="color:#2f54eb;text-decoration:underline;">{{ rec.ten }}</span></sc-raw-td>
-                      <sc-raw-td style="padding:13px 16px;text-align:center;color:#475467;">{{ rec.count }}</sc-raw-td>
-                      <sc-raw-td style="padding:13px 16px;"><div style="display:flex;justify-content:center;"><span onclick="{{ rec.open }}" title="Xem chi tiết" style="display:inline-flex;align-items:center;gap:6px;font-size:12.5px;font-weight:600;color:#2f54eb;cursor:pointer;padding:6px 12px;border-radius:8px;border:1px solid #c7d2f5;background:#f2f5fe;" style-hover="background:#e6ecfd;"><span class="ic" style="font-size:17px;">visibility</span>Xem chi tiết</span></div></sc-raw-td>
+                      <sc-raw-td style="padding:13px 16px;white-space:nowrap;"><div style="display:flex;justify-content:center;"><span onclick="{{ rec.open }}" title="Xem chi tiết" style="display:inline-flex;align-items:center;justify-content:center;width:30px;height:30px;color:#2f54eb;cursor:pointer;border-radius:7px;border:1px solid #c7d2f5;background:#f2f5fe;" style-hover="background:#e6ecfd;"><span class="ic" style="font-size:17px;">visibility</span></span></div></sc-raw-td>
                     </sc-raw-tr>
                   </sc-for>
                 </sc-raw-tbody>
@@ -6615,10 +6616,10 @@ class Component extends DCLogic {
       const p = ps.find(x=>x.ma===ap) || ps.find(x=>x.ma===sel); return !!this.khoPermOf(s, p ? (p.ky||'') : '')[s.khoDonVi || 'Cục Hộ tịch, quốc tịch, chứng thực']; })();
     const nav = [
 
-      mk('home','dashboard','Trang chủ'),
       ...folder('navMgmtOpen','grid_view','Quản lý danh mục',[
         ['kyhth','date_range','Danh mục kỳ HTH'],
         ['linhvuc','category','Danh mục lĩnh vực'],
+        ['catalog','tune','Cấu hình tiêu chí sắp xếp'],
       ]),
       ...folder('navQtOpen','account_tree','Hệ thống hóa VBQPPL',[
         ['doclist','list_alt','Danh sách văn bản HTH'],
@@ -6626,7 +6627,6 @@ class Component extends DCLogic {
         ...(s.role==='ld' ? [['dinhchinh','edit_document','Đính chính', ()=>{ this.go('dinhchinh')(); this.setState({ dinhStep:'list' }); }]] : []),
         ['set','menu_book','Tập hệ thống hóa'],
         ['tracuu','manage_search','Tra cứu dữ liệu HTH'],
-        ['catalog','tune','Cấu hình tiêu chí sắp xếp'],
       ]),
       ...folder('navBcOpen','insights','Báo cáo thống kê',[
         ['tkgui','monitoring','Thống kê tình trạng gửi kết quả HTH'],
@@ -6635,9 +6635,10 @@ class Component extends DCLogic {
 
       mk('rstx','rule','Kết quả rà soát'),
 
-      mk('stats','bar_chart','Thống kê số liệu'),
-
-      mk('kho','inventory_2','Kho dữ liệu kết quả'),
+      ...folder('navKhoOpen','inventory_2','Kho dữ liệu kết quả',[
+        ['khocd','topic','Rà soát chuyên đề'],
+        ['khotr','summarize','Tổng rà soát'],
+      ]),
     ];
 
     const stats = [
@@ -9051,7 +9052,8 @@ class Component extends DCLogic {
       sxSearchEmpty: !!(s.sxConfigs||[]).length && !!(s.sxSearchDonVi||'').trim() && !(s.sxConfigs||[]).some(c=>c.donVi===String(s.sxSearchDonVi||'').trim()),
       isSet: s.screen==='set',
       isStats: s.screen==='stats',
-      isKho: s.screen==='kho',
+      isKhoCd: s.screen==='khocd',
+      isKhoTr: s.screen==='khotr',
       isTkkq: s.screen==='tkkq',
       isRxKq: s.screen==='rstx',
       ...(()=>{
