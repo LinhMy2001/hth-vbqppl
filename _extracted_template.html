@@ -429,6 +429,15 @@
       <sc-if value="{{ isKhoTr }}" hint-placeholder-val="{{ false }}">
         <iframe src="kho.html?s=3" title="Tổng rà soát" style="display:block;width:100%;height:calc(100vh - 64px);border:0;"></iframe>
       </sc-if>
+      <sc-if value="{{ isTdxl1 }}" hint-placeholder-val="{{ false }}">
+        <iframe src="tdxl.html?s=1" title="Theo dõi xử lý văn bản" style="display:block;width:100%;height:calc(100vh - 64px);border:0;"></iframe>
+      </sc-if>
+      <sc-if value="{{ isTdxl3 }}" hint-placeholder-val="{{ false }}">
+        <iframe src="tdxl.html?s=3" title="Theo dõi xử lý văn bản" style="display:block;width:100%;height:calc(100vh - 64px);border:0;"></iframe>
+      </sc-if>
+      <sc-if value="{{ isTdxl2 }}" hint-placeholder-val="{{ false }}">
+        <iframe src="tdxl.html?s=2" title="Theo dõi xử lý văn bản" style="display:block;width:100%;height:calc(100vh - 64px);border:0;"></iframe>
+      </sc-if>
 
       <sc-if value="{{ isStats }}" hint-placeholder-val="{{ false }}">
         <div style="padding:24px 32px 48px;">
@@ -6676,6 +6685,12 @@ class Component extends DCLogic {
         ['khocd','topic','Rà soát chuyên đề'],
         ['khotr','summarize','Tổng rà soát'],
       ]),
+
+      ...folder('navRsvbOpen','rule_folder','Rà soát văn bản',[
+        ['tdxl1','task_alt','Văn bản cần xử lý'],
+        ['tdxl3','analytics','Thống kê'],
+        ['tdxl2','groups','Theo dõi đơn vị trực thuộc'],
+      ]),
     ];
 
     const stats = [
@@ -9091,6 +9106,9 @@ class Component extends DCLogic {
       isStats: s.screen==='stats',
       isKhoCd: s.screen==='khocd',
       isKhoTr: s.screen==='khotr',
+      isTdxl1: s.screen==='tdxl1',
+      isTdxl2: s.screen==='tdxl2',
+      isTdxl3: s.screen==='tdxl3',
       isTkkq: s.screen==='tkkq',
       isRxKq: s.screen==='rstx',
       ...(()=>{

@@ -1,0 +1,351 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<title>Theo dõi xử lý văn bản – Tổng rà soát (Prototype)</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;font-size:13px;color:#1f1f1f;background:#f0f2f5}
+/* header */
+.hd{height:56px;background:#001f3f;display:flex;align-items:center;justify-content:space-between;padding:0 20px;position:sticky;top:0;z-index:20}
+.hd .l{display:flex;align-items:center;gap:12px;color:#fff;font-weight:600;font-size:15px}
+.hd .qh{width:24px;height:24px;border-radius:50%;background:radial-gradient(circle,#ffd666 30%,#cf1322 32%)}
+.hd .r{display:flex;align-items:center;gap:14px;color:#fff}
+.role{display:flex;background:rgba(255,255,255,.1);border-radius:6px;padding:2px}
+.role button{border:0;background:transparent;color:rgba(255,255,255,.75);padding:5px 12px;border-radius:5px;cursor:pointer;font:inherit;font-size:12px}
+.role button.on{background:#1677ff;color:#fff}
+.av{width:32px;height:32px;border-radius:50%;background:#faad14;display:grid;place-items:center;font-weight:600;font-size:12px}
+/* layout */
+.wrap{display:flex;min-height:calc(100vh - 56px)}
+.sd{width:260px;background:#001629;flex:0 0 260px;padding:8px 0;color:rgba(255,255,255,.65)}
+.sd .g{padding:11px 24px;display:flex;justify-content:space-between;cursor:default}
+.sd .g.open{color:#fff}
+.sd .it{padding:10px 24px 10px 48px;cursor:pointer;font-size:13px}
+.sd .it:hover{color:#fff}
+.sd .it.on{background:rgba(22,119,255,.25);color:#fff}
+.sd .it.new::after{content:"MỚI";font-size:9px;font-weight:700;background:#fa8c16;color:#fff;border-radius:3px;padding:1px 4px;margin-left:6px;vertical-align:1px}
+.sd .sub{padding-left:14px}
+.ct{flex:1;padding:12px 16px 24px;min-width:0}
+.bc{color:#8c8c8c;margin-bottom:12px}.bc b{color:#1f1f1f;font-weight:400}
+.card{background:#fff;border-radius:8px;padding:16px 20px;margin-bottom:12px}
+.ttl{font-size:18px;font-weight:600;margin-bottom:14px;display:flex;align-items:center;gap:8px}
+.info{display:inline-grid;place-items:center;width:16px;height:16px;border-radius:50%;background:#bfbfbf;color:#fff;font-size:11px;font-weight:700;cursor:help;position:relative}
+.info:hover::after{content:attr(data-tip);position:absolute;left:22px;top:-6px;width:360px;background:#262626;color:#fff;font-weight:400;font-size:12px;line-height:1.5;padding:8px 10px;border-radius:6px;z-index:30}
+/* form */
+.fr{display:flex;flex-wrap:wrap;gap:10px 12px;align-items:flex-end}
+.fi{display:flex;flex-direction:column;gap:4px}
+.fi label{font-size:12px;color:#595959}
+.in,select.in{height:32px;border:1px solid #d9d9d9;border-radius:6px;padding:0 10px;font:inherit;background:#fff;min-width:150px;color:#1f1f1f}
+.in:focus{outline:none;border-color:#1677ff;box-shadow:0 0 0 2px rgba(22,119,255,.15)}
+.btn{height:32px;border-radius:6px;border:1px solid #d9d9d9;background:#fff;padding:0 14px;font:inherit;cursor:pointer;display:inline-flex;align-items:center;gap:6px;color:#1f1f1f}
+.btn:hover{border-color:#1677ff;color:#1677ff}
+.btn.p{background:#1677ff;border-color:#1677ff;color:#fff}.btn.p:hover{background:#4096ff;color:#fff}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.lnk{color:#1677ff;cursor:pointer;font-size:12px;background:none;border:0;font:inherit}
+/* stats */
+.st{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:12px}
+.st .c{background:#fff;border-radius:8px;padding:14px 18px;border-left:4px solid #d9d9d9}
+.st .c .k{color:#8c8c8c;font-size:12px}.st .c .v{font-size:24px;font-weight:600;margin-top:4px}
+.st .c.b{border-color:#1677ff}.st .c.g{border-color:#52c41a}.st .c.o{border-color:#fa8c16}.st .c.t{border-color:#2f3cc1}
+/* table */
+.tb-bar{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
+.tb-bar .n{color:#595959}
+.tbw{overflow:auto;border:1px solid #f0f0f0;border-radius:8px}
+table{border-collapse:collapse;width:100%}
+th{background:#fafafa;font-weight:600;text-align:left;padding:10px 10px;border-bottom:1px solid #f0f0f0;white-space:nowrap;font-size:12.5px}
+td{padding:9px 10px;border-bottom:1px solid #f0f0f0;vertical-align:top}
+tr:hover td{background:#fafafa}
+td.num,th.num{text-align:right}
+.grp th{text-align:center;border-left:1px solid #f0f0f0}
+.tag{display:inline-block;padding:1px 8px;border-radius:4px;font-size:12px;border:1px solid #d9d9d9;background:#fafafa;color:#595959;white-space:nowrap}
+.tag.ok{background:#f6ffed;border-color:#b7eb8f;color:#389e0d}
+.tag.no{background:#fff7e6;border-color:#ffd591;color:#d46b08}
+.ic{border:0;background:none;cursor:pointer;color:#1677ff;font-size:15px;padding:0 4px}
+.muted{color:#8c8c8c}.small{font-size:12px}
+.bar{height:6px;background:#f0f0f0;border-radius:3px;overflow:hidden;width:90px;display:inline-block;vertical-align:middle;margin-right:6px}
+.bar i{display:block;height:100%;background:#52c41a}
+.pg{display:flex;justify-content:flex-end;gap:6px;margin-top:10px;align-items:center;color:#595959}
+.pg span.p{border:1px solid #1677ff;color:#1677ff;border-radius:6px;padding:2px 9px}
+.cnum{color:#1677ff;cursor:pointer}
+.tot td{font-weight:600;background:#fafafa}
+/* modal */
+.mk{position:fixed;inset:0;background:rgba(0,0,0,.45);display:none;align-items:flex-start;justify-content:center;z-index:50;padding-top:60px}
+.mk.on{display:flex}
+.md{background:#fff;border-radius:8px;width:720px;max-height:calc(100vh - 100px);display:flex;flex-direction:column}
+.md .mh{padding:16px 24px;font-size:16px;font-weight:600;border-bottom:1px solid #f0f0f0;display:flex;justify-content:space-between}
+.md .mb{padding:16px 24px;overflow:auto}
+.md .mf{padding:10px 24px;border-top:1px solid #f0f0f0;display:flex;justify-content:flex-end;gap:8px}
+.sel{background:#f5f5f5;border-radius:6px;padding:8px 12px;margin-bottom:14px;font-size:12.5px;line-height:1.7}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:12px 16px}
+.g2 .full{grid-column:1/-1}
+.g2 .in,.g2 select.in{width:100%}
+.req{color:#ff4d4f;margin-left:3px}
+.rd{display:flex;gap:20px;height:32px;align-items:center}
+.rd label{display:flex;gap:6px;align-items:center;cursor:pointer;font-size:13px;color:#1f1f1f}
+.sect{font-weight:600;margin:14px 0 8px;padding-top:12px;border-top:1px dashed #e5e7eb}
+.hint{font-size:12px;color:#8c8c8c;margin-top:3px}
+.err{font-size:12px;color:#ff4d4f;margin-top:3px;display:none}
+.toast{position:fixed;top:70px;left:50%;transform:translateX(-50%);background:#fff;border-radius:8px;box-shadow:0 6px 16px rgba(0,0,0,.12);padding:9px 16px;display:none;z-index:60}
+.toast b{color:#52c41a}
+.view{display:none}.view.on{display:block}
+.note{font-size:11.5px;color:#8c8c8c;margin-top:10px}
+/* chế độ nhúng trong prototype (?s=1|2|3): ẩn header + menu riêng */
+body.emb .hd,body.emb .sd{display:none}body.emb .wrap{min-height:100vh}
+.embbar{display:none;justify-content:flex-end;align-items:center;gap:8px;margin-bottom:8px;font-size:12px;color:#595959}body.emb .embbar.on{display:flex}
+.embbar .role{background:#e6e8eb}.embbar .role button{color:#595959}.embbar .role button.on{color:#fff}
+</style>
+</head>
+<body>
+
+<div class="hd">
+  <div class="l"><span class="qh"></span>PHẦN MỀM HỖ TRỢ KIỂM TRA, RÀ SOÁT VBQPPL</div>
+  <div class="r">
+    <span class="small" style="opacity:.7">Vai trò demo:</span>
+    <div class="role"><button id="rDV" class="on" onclick="setRole('dv')">Đơn vị rà soát</button><button id="rCQ" onclick="setRole('cq')">Cơ quan rà soát</button></div>
+    <span class="av">NT</span><span id="uname">Phường Tân Định</span>
+  </div>
+</div>
+
+<div class="wrap">
+  <div class="sd">
+    <div class="g">Kiểm tra văn bản <span>›</span></div>
+    <div class="g">Rà soát thường xuyên <span>›</span></div>
+    <div class="g open">Tổng rà soát VBQPPL <span>⌄</span></div>
+    <div class="it">Nhập kết quả rà soát VBQPPL</div>
+    <div class="it">Báo cáo của đơn vị rà soát</div>
+    <div class="it">Báo cáo của cơ quan rà soát</div>
+    <div class="it">Tra cứu dữ liệu rà soát</div>
+    <div class="it new" style="color:#fff">Rà soát văn bản</div>
+    <div class="sub">
+      <div class="it" id="m1" onclick="go(1)">Văn bản cần xử lý</div>
+      <div class="it" id="m3" onclick="go(3)">Thống kê</div>
+      <div class="it" id="m2" onclick="go(2)">Theo dõi đơn vị trực thuộc</div>
+    </div>
+    <div class="g">Hệ thống hóa VBQPPL <span>›</span></div>
+  </div>
+
+  <div class="ct">
+    <div class="embbar" id="embbar">Vai trò demo: <div class="role"><button id="eDV" onclick="setRole('dv');go(3)">Đơn vị rà soát</button><button id="eCQ" onclick="setRole('cq');go(3)">Cơ quan rà soát</button></div></div>
+    <!-- ===== MÀN 1 ===== -->
+    <div class="view" id="v1">
+      <div class="bc">Tổng rà soát VBQPPL / Rà soát văn bản / <b>Văn bản cần xử lý</b></div>
+      <div class="card">
+        <div class="ttl">Văn bản cần xử lý <span class="info" data-tip="Danh sách lấy tự động từ Báo cáo Tổng rà soát được chọn của đơn vị (PL02, PL03, PL04, PL05): các văn bản có kết quả cần xử lý và hình thức xử lý. Đơn vị cập nhật Đã xử lý và văn bản xử lý.">i</span></div>
+        <div class="fr">
+          <div class="fi"><label>Báo cáo Tổng rà soát</label><select class="in" id="fDot" style="min-width:300px"><option>Báo cáo kết quả Tổng rà soát hệ thống VBQPPL</option></select></div>
+          <div class="fi"><label>Phụ lục</label><select class="in" id="fPL" style="min-width:110px"><option value=""></option><option>PL02</option><option>PL03</option><option>PL04</option><option>PL05</option></select></div>
+          <div class="fi"><label>Hình thức xử lý</label><select class="in" id="fHT"><option value=""></option></select></div>
+          <div class="fi"><label>Trạng thái</label><select class="in" id="fTT" style="min-width:130px"><option value=""></option><option>Chưa xử lý</option><option>Đã xử lý</option></select></div>
+          <div class="fi"><label>Số ký hiệu / Tên văn bản</label><input class="in" id="fKW" placeholder="Nhập số ký hiệu, tên văn bản" style="width:240px"></div>
+          <button class="btn p" onclick="render1()">🔍 Tìm kiếm</button>
+          <button class="lnk" onclick="reset1()">Làm mới</button>
+        </div>
+      </div>
+      <div class="card">
+        <div class="tb-bar">
+          <span class="n">Hiển thị: Tổng cộng <b id="cnt1">0</b> mục · Đã chọn <b id="sel1">0</b></span>
+          <span style="display:flex;gap:8px">
+            <button class="btn p" id="bUpd" onclick="openUpd()" disabled>✎ Cập nhật xử lý</button>
+            <button class="btn" onclick="toast('Tải file mẫu và nhập hàng loạt (demo)')">⬆ Nhập Excel</button>
+            <button class="btn" onclick="toast('Đã xuất danh sách đang lọc ra Excel (demo)')">⬇ Xuất Excel</button>
+          </span>
+        </div>
+        <div class="tbw"><table>
+          <thead><tr><th style="width:34px"><input type="checkbox" id="chkAll" onchange="chkAll(this)"></th><th>STT</th><th>Phụ lục</th><th>Số ký hiệu</th><th>Tên văn bản</th><th>Cơ quan ban hành</th><th>Hình thức xử lý</th><th>Trạng thái</th><th>Văn bản xử lý</th><th>Thao tác</th></tr></thead>
+          <tbody id="tb1"></tbody>
+        </table></div>
+        <div class="pg">‹ <span class="p">1</span> › &nbsp; 10 / trang</div>
+      </div>
+    </div>
+
+    <!-- ===== MÀN 2 ===== -->
+    <div class="view" id="v2">
+      <div class="bc">Tổng rà soát VBQPPL / Rà soát văn bản / <b>Theo dõi đơn vị trực thuộc</b></div>
+      <div class="card">
+        <div class="ttl">Theo dõi đơn vị trực thuộc <span class="info" data-tip="Cơ quan rà soát xem tình hình xử lý văn bản của các đơn vị trực thuộc. Chỉ xem, không sửa dữ liệu của đơn vị.">i</span></div>
+        <div class="fr">
+          <div class="fi"><label>Báo cáo Tổng rà soát</label><select class="in" style="min-width:300px"><option>Báo cáo kết quả Tổng rà soát hệ thống VBQPPL</option></select></div>
+          <div class="fi"><label>Đơn vị</label><select class="in" id="f2DV" style="min-width:200px"><option value=""></option></select></div>
+          <div class="fi"><label>Phụ lục</label><select class="in" style="min-width:110px"><option></option><option>PL02</option><option>PL03</option><option>PL04</option><option>PL05</option></select></div>
+          <div class="fi"><label>Tỷ lệ đã xử lý</label><select class="in" id="f2TL" style="min-width:140px"><option value=""></option><option value="0">Dưới 50%</option><option value="1">Từ 50% trở lên</option><option value="2">100%</option></select></div>
+          <button class="btn p" onclick="render2()">🔍 Tìm kiếm</button>
+        </div>
+      </div>
+      <div class="card">
+        <div class="tb-bar"><span class="n">Hiển thị: Tổng cộng <b id="cnt2">0</b> đơn vị</span><button class="btn" onclick="toast('Đã xuất Excel (demo)')">⬇ Xuất Excel</button></div>
+        <div class="tbw"><table>
+          <thead><tr><th>STT</th><th>Đơn vị rà soát</th><th class="num">Cần xử lý</th><th class="num">Đã xử lý</th><th class="num">Chưa xử lý</th><th>Tỷ lệ đã xử lý <span class="lnk" onclick="sort2()">⇅</span></th><th>Cập nhật gần nhất</th><th>Thao tác</th></tr></thead>
+          <tbody id="tb2"></tbody>
+        </table></div>
+      </div>
+      <div class="card" id="dt2" style="display:none">
+        <div class="tb-bar"><span class="ttl" style="margin:0;font-size:15px" id="dt2t"></span><button class="lnk" onclick="document.getElementById('dt2').style.display='none'">Đóng ✕</button></div>
+        <div class="tbw"><table>
+          <thead><tr><th>STT</th><th>Phụ lục</th><th>Số ký hiệu</th><th>Tên văn bản</th><th>Hình thức xử lý</th><th>Trạng thái</th><th>Văn bản xử lý</th></tr></thead>
+          <tbody id="tb2d"></tbody>
+        </table></div>
+        <div class="note">Chế độ chỉ xem.</div>
+      </div>
+    </div>
+
+    <!-- ===== MÀN 3 ===== -->
+    <div class="view" id="v3">
+      <div class="bc">Tổng rà soát VBQPPL / Rà soát văn bản / <b>Thống kê</b></div>
+      <div class="st">
+        <div class="c b"><div class="k">Tổng văn bản cần xử lý</div><div class="v" id="s1">0</div></div>
+        <div class="c g"><div class="k">Đã xử lý</div><div class="v" id="s2">0</div></div>
+        <div class="c o"><div class="k">Chưa xử lý</div><div class="v" id="s3">0</div></div>
+        <div class="c t"><div class="k">Tỷ lệ đã xử lý</div><div class="v" id="s4">0%</div></div>
+      </div>
+      <div class="card">
+        <div class="ttl">Thống kê <span class="info" data-tip="Chỉ ra số liệu, không ra báo cáo. Thống kê số văn bản cần xử lý / đã xử lý / chưa xử lý theo đơn vị, phụ lục và hình thức xử lý. Bấm vào con số để xem danh sách văn bản.">i</span></div>
+        <div class="fr">
+          <div class="fi"><label>Báo cáo Tổng rà soát</label><select class="in" style="min-width:300px"><option>Báo cáo kết quả Tổng rà soát hệ thống VBQPPL</option></select></div>
+          <div class="fi"><label>Cấp</label><select class="in" id="f3Cap" onchange="render3()" style="min-width:140px"><option value="tw">Trung ương</option><option value="tinh">Tỉnh</option><option value="xa" selected>Xã</option></select></div>
+          <div class="fi"><label>Tỉnh/Thành phố</label><select class="in" id="f3Tinh"><option>TP. Hồ Chí Minh</option><option>Hà Nội</option></select></div>
+          <div class="fi"><label>Phụ lục</label><select class="in" id="f3PL" onchange="render3()" style="min-width:110px"><option>PL02</option><option>PL03</option><option>PL04</option><option>PL05</option></select></div>
+          <button class="btn p" onclick="render3()">📊 Thống kê</button>
+        </div>
+      </div>
+      <div class="card">
+        <div class="tb-bar"><span class="n" id="cap3"></span><button class="btn" onclick="toast('Đã xuất bảng thống kê ra Excel (demo)')">⬇ Xuất Excel</button></div>
+        <div class="tbw"><table id="tb3"></table></div>
+        <div class="note">C = Cần xử lý · Đ = Đã xử lý · CX = Chưa xử lý. Số liệu minh họa.</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== POPUP ===== -->
+<div class="mk" id="mk">
+  <div class="md">
+    <div class="mh"><span>Cập nhật tình hình xử lý</span><button class="lnk" style="font-size:16px;color:#8c8c8c" onclick="closeUpd()">✕</button></div>
+    <div class="mb">
+      <div class="sel" id="selInfo"></div>
+      <div class="g2">
+        <div class="full"><label class="small">Trạng thái<span class="req">*</span></label>
+          <div class="rd"><label><input type="radio" name="tt" value="Đã xử lý" checked onchange="ttChg()"> Đã xử lý</label><label><input type="radio" name="tt" value="Chưa xử lý" onchange="ttChg()"> Chưa xử lý</label></div>
+        </div>
+      </div>
+      <div id="vbxl">
+        <div class="sect">Văn bản xử lý</div>
+        <div class="g2">
+          <div><label class="small">Số ký hiệu<span class="req">*</span></label>
+            <div style="display:flex;gap:6px"><input class="in" id="xSo" placeholder="VD: 05/2027/NĐ-CP" style="flex:1"><button class="btn" onclick="lookup()">Tìm CSDLQG</button></div>
+            <div class="hint">Gõ số ký hiệu để tự điền từ CSDLQG; không tìm thấy thì nhập tay.</div>
+            <div class="err" id="eSo">Vui lòng nhập Số ký hiệu.</div>
+          </div>
+          <div><label class="small">Loại văn bản<span class="req">*</span></label><select class="in" id="xLoai"><option value=""></option><option>Luật</option><option>Nghị định</option><option>Thông tư</option><option>Quyết định</option><option>Nghị quyết</option></select><div class="err" id="eLoai">Vui lòng chọn Loại văn bản.</div></div>
+          <div><label class="small">Cơ quan ban hành<span class="req">*</span></label><input class="in" id="xCq" placeholder="Nhập cơ quan ban hành"><div class="err" id="eCq">Vui lòng nhập Cơ quan ban hành.</div></div>
+          <div><label class="small">Ngày ban hành<span class="req">*</span> <span class="info" data-tip="Ngày ban hành của văn bản xử lý được dùng làm ngày xử lý. Không có trường Ngày xử lý riêng.">i</span></label><input class="in" id="xNgay" placeholder="dd/mm/yyyy"><div class="err" id="eNgay">Vui lòng nhập Ngày ban hành.</div></div>
+          <div class="full"><label class="small">Trích yếu</label><input class="in" id="xTy" placeholder="Nhập trích yếu"></div>
+          <div class="full"><label class="small">File đính kèm</label><div><button class="btn" onclick="toast('Chọn file (demo)')">📎 Chọn file</button> <span class="muted small">.pdf, .docx – tối đa 20MB</span></div></div>
+        </div>
+      </div>
+      <div class="g2" style="margin-top:12px"><div class="full"><label class="small">Ghi chú</label><input class="in" id="xGc" placeholder="Nhập ghi chú"></div></div>
+    </div>
+    <div class="mf"><button class="btn" onclick="closeUpd()">Hủy</button><button class="btn p" onclick="saveUpd()">Lưu</button></div>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+/* Hình thức xử lý theo cấu hình phụ lục BE (HUONG-DAN-PL2_*.md): PL02 = HTXL-SDBS / HTXL-TT / HTXL-BBMP; PL03 = Ban hành mới; PL04 = Bãi bỏ toàn bộ; PL05 = Tạm ngưng hiệu lực toàn bộ */
+const HT={PL02:['Sửa đổi, bổ sung','Thay thế','Bãi bỏ một phần'],PL03:['Ban hành mới'],PL04:['Bãi bỏ toàn bộ'],PL05:['Tạm ngưng hiệu lực toàn bộ']};
+let D=[
+ {pl:'PL02',so:'103/2015/NĐ-CP',ten:'Nghị định quy định chi tiết một số điều của Luật …',cq:'Chính phủ',ht:'Sửa đổi, bổ sung',tt:'Đã xử lý',xl:{so:'05/2027/NĐ-CP',loai:'Nghị định',cq:'Chính phủ',ngay:'10/08/2027'}},
+ {pl:'PL02',so:'12/2020/QĐ-UBND',ten:'Quyết định ban hành quy chế quản lý …',cq:'UBND TP. Hồ Chí Minh',ht:'Thay thế',tt:'Chưa xử lý'},
+ {pl:'PL02',so:'08/2019/NQ-HĐND',ten:'Nghị quyết quy định mức thu phí …',cq:'HĐND phường Tân Định',ht:'Bãi bỏ một phần',tt:'Đã xử lý',xl:{so:'02/2026/NQ-HĐND',loai:'Nghị quyết',cq:'HĐND phường Tân Định',ngay:'15/03/2026'}},
+ {pl:'PL03',so:'–',ten:'Quyết định quy định quản lý chợ trên địa bàn phường (đề xuất ban hành mới)',cq:'UBND phường Tân Định',ht:'Ban hành mới',tt:'Chưa xử lý'},
+ {pl:'PL04',so:'21/2021/QĐ-UBND',ten:'Quyết định về phân cấp quản lý …',cq:'UBND phường Tân Định',ht:'Bãi bỏ toàn bộ',tt:'Đã xử lý',xl:{so:'02/2026/NQ-HĐND',loai:'Nghị quyết',cq:'HĐND phường Tân Định',ngay:'15/03/2026'}},
+ {pl:'PL04',so:'04/2022/QĐ-UBND',ten:'Quyết định ban hành quy định về …',cq:'UBND phường Tân Định',ht:'Bãi bỏ toàn bộ',tt:'Chưa xử lý'},
+ {pl:'PL05',so:'30/2017/QĐ-UBND',ten:'Quyết định quy định quản lý trật tự …',cq:'UBND phường Tân Định',ht:'Tạm ngưng hiệu lực toàn bộ',tt:'Chưa xử lý'},
+ {pl:'PL05',so:'11/2016/NQ-HĐND',ten:'Nghị quyết về chính sách hỗ trợ …',cq:'HĐND phường Tân Định',ht:'Tạm ngưng hiệu lực toàn bộ',tt:'Chưa xử lý'}
+];
+const DV=[['Phường Tân Định',40,25,'02/12/2026'],['Phường Bàn Cờ',12,3,'28/11/2026'],['Phường Chợ Quán',18,18,'01/12/2026'],['Phường An Đông',22,9,'25/11/2026'],['Phường Sài Gòn',15,0,'–']];
+let sel=new Set(),role='dv',sortDesc=true;
+const $=id=>document.getElementById(id);
+function toast(m){const t=$('toast');t.innerHTML=m;t.style.display='block';clearTimeout(t._t);t._t=setTimeout(()=>t.style.display='none',2200)}
+function go(n){[1,2,3].forEach(i=>{$('v'+i).classList.toggle('on',i===n);$('m'+i).classList.toggle('on',i===n)});({1:render1,2:render2,3:render3})[n]()}
+function setRole(r){role=r;$('rDV').classList.toggle('on',r==='dv');if($('eDV')){$('eDV').classList.toggle('on',r==='dv');$('eCQ').classList.toggle('on',r==='cq')}$('rCQ').classList.toggle('on',r==='cq');
+ $('uname').textContent=r==='dv'?'Phường Tân Định':'Sở Tư pháp TP. Hồ Chí Minh';
+ $('m1').style.display=r==='dv'?'':'none';$('m2').style.display=r==='cq'?'':'none';$('m3').style.display='';
+ go(r==='dv'?1:2)}
+/* màn 1 */
+function fillHT(){const s=new Set();Object.values(HT).flat().forEach(x=>s.add(x));$('fHT').innerHTML='<option value=""></option>'+[...s].map(x=>`<option>${x}</option>`).join('')}
+function filt(){const pl=$('fPL').value,ht=$('fHT').value,tt=$('fTT').value,kw=$('fKW').value.trim().toLowerCase();
+ return D.map((d,i)=>({...d,i})).filter(d=>(!pl||d.pl===pl)&&(!ht||d.ht===ht)&&(!tt||d.tt===tt)&&(!kw||(d.so+d.ten).toLowerCase().includes(kw)))}
+function render1(){const r=filt();
+ $('tb1').innerHTML=r.length?r.map((d,k)=>`<tr><td><input type="checkbox" ${sel.has(d.i)?'checked':''} onchange="tg(${d.i},this)"></td><td>${k+1}</td><td>${d.pl}</td><td>${d.so}</td><td style="max-width:260px">${d.ten}</td><td>${d.cq}</td><td><span class="tag">${d.ht}</span></td>
+ <td><span class="tag ${d.tt==='Đã xử lý'?'ok':'no'}">${d.tt}</span></td>
+ <td>${d.xl?`<b>${d.xl.so}</b><div class="muted small">${d.xl.loai} · ${d.xl.cq} · ${d.xl.ngay}</div>`:'<span class="muted">–</span>'}</td>
+ <td style="white-space:nowrap"><button class="ic" title="Cập nhật xử lý" onclick="openUpd(${d.i})">✎</button><button class="ic" title="Xem chi tiết, lịch sử cập nhật" onclick="toast('Xem chi tiết và lịch sử cập nhật (demo)')">👁</button></td></tr>`).join('')
+ :'<tr><td colspan="10" style="text-align:center;padding:30px" class="muted">Không có dữ liệu</td></tr>';
+ $('cnt1').textContent=r.length;upSel()}
+function setStat(c,d){$('s1').textContent=c;$('s2').textContent=d;$('s3').textContent=c-d;$('s4').textContent=(c?Math.round(d*100/c):0)+'%'}
+function reset1(){['fPL','fHT','fTT','fKW'].forEach(i=>$(i).value='');render1()}
+function tg(i,c){c.checked?sel.add(i):sel.delete(i);upSel()}
+function chkAll(c){filt().forEach(d=>c.checked?sel.add(d.i):sel.delete(d.i));render1()}
+function upSel(){$('sel1').textContent=sel.size;$('bUpd').disabled=!sel.size}
+let editIds=[];
+function openUpd(i){editIds=i!==undefined?[i]:[...sel];if(!editIds.length)return;
+ const list=editIds.map(x=>D[x]);
+ $('selInfo').innerHTML=`<b>Văn bản được chọn: ${list.length}</b><br>`+list.map(d=>`${d.pl} · ${d.so} · ${d.ht}`).join('<br>');
+ const f=list.length===1?list[0]:null,x=f&&f.xl;
+ document.querySelector(`input[name=tt][value="${f?f.tt:'Đã xử lý'}"]`).checked=true;
+ $('xSo').value=x?x.so:'';$('xLoai').value=x?x.loai:'';$('xCq').value=x?x.cq:'';$('xNgay').value=x?x.ngay:'';$('xTy').value='';$('xGc').value='';
+ document.querySelectorAll('.err').forEach(e=>e.style.display='none');ttChg();$('mk').classList.add('on')}
+function closeUpd(){$('mk').classList.remove('on')}
+function ttChg(){$('vbxl').style.display=document.querySelector('input[name=tt]:checked').value==='Đã xử lý'?'':'none'}
+function lookup(){if(!$('xSo').value.trim()){$('eSo').style.display='block';return}
+ $('xLoai').value='Nghị quyết';$('xCq').value='HĐND phường Tân Định';$('xNgay').value='15/03/2026';$('xTy').value='Nghị quyết bãi bỏ … (tự điền từ CSDLQG – demo)';toast('Đã tự điền thông tin từ CSDLQG (demo)')}
+function saveUpd(){const tt=document.querySelector('input[name=tt]:checked').value;
+ if(tt==='Đã xử lý'){let ok=true;[['xSo','eSo'],['xLoai','eLoai'],['xCq','eCq'],['xNgay','eNgay']].forEach(([a,b])=>{const v=!$(a).value.trim();$(b).style.display=v?'block':'none';if(v)ok=false});if(!ok)return}
+ editIds.forEach(i=>{D[i].tt=tt;D[i].xl=tt==='Đã xử lý'?{so:$('xSo').value,loai:$('xLoai').value,cq:$('xCq').value,ngay:$('xNgay').value}:null});
+ closeUpd();sel.clear();$('chkAll').checked=false;render1();toast(`<b>✔</b> Cập nhật tình hình xử lý thành công cho ${editIds.length} văn bản.`)}
+/* màn 2 */
+function render2(){const dv=$('f2DV');if(dv.options.length<2)dv.innerHTML='<option value=""></option>'+DV.map(d=>`<option>${d[0]}</option>`).join('');
+ const tl=$('f2TL').value;let r=DV.filter(d=>(!dv.value||d[0]===dv.value)&&(tl===''||(tl==='0'&&d[2]/d[1]<.5)||(tl==='1'&&d[2]/d[1]>=.5)||(tl==='2'&&d[2]===d[1])));
+ r=r.slice().sort((a,b)=>sortDesc?b[2]/b[1]-a[2]/a[1]:a[2]/a[1]-b[2]/b[1]);
+ $('tb2').innerHTML=r.map((d,k)=>{const p=Math.round(d[2]*100/d[1]);return `<tr><td>${k+1}</td><td>${d[0]}</td><td class="num">${d[1]}</td><td class="num">${d[2]}</td><td class="num">${d[1]-d[2]}</td><td><span class="bar"><i style="width:${p}%"></i></span>${p}%</td><td>${d[3]}</td><td><button class="ic" title="Xem danh sách văn bản" onclick="det2('${d[0]}')">👁</button></td></tr>`}).join('');
+ $('cnt2').textContent=r.length}
+function sort2(){sortDesc=!sortDesc;render2()}
+function det2(n){$('dt2').style.display='block';$('dt2t').textContent='Danh sách văn bản – '+n;
+ $('tb2d').innerHTML=D.map((d,k)=>`<tr><td>${k+1}</td><td>${d.pl}</td><td>${d.so}</td><td>${d.ten}</td><td><span class="tag">${d.ht}</span></td><td><span class="tag ${d.tt==='Đã xử lý'?'ok':'no'}">${d.tt}</span></td><td>${d.xl?d.xl.so:'<span class="muted">–</span>'}</td></tr>`).join('');
+ $('dt2').scrollIntoView({behavior:'smooth'})}
+/* màn 3 */
+const U3={tw:['Bộ Tư pháp','Bộ Tài chính','Bộ Công an'],tinh:['Hà Nội','TP. Hồ Chí Minh','Đà Nẵng'],xa:['Phường Tân Định','Phường Bàn Cờ','Phường Chợ Quán','Phường An Đông','Phường Sài Gòn']};
+function num(u,g,pl){let h=7;for(const ch of u+g+pl)h=(h*31+ch.charCodeAt(0))%9973;const c=2+h%9;return [c,Math.min(c,(h>>2)%(c+1))]}/* số liệu minh họa */
+function render3(){const isDV=role==='dv';['f3Cap','f3PL'].forEach(i=>$(i).parentElement.style.display=isDV?'none':'');
+ if(isDV){$('f3Tinh').parentElement.style.display='none';return render3DV()}
+ const cap=$('f3Cap').value,pl=$('f3PL').value,h=HT[pl],multi=h.length>1;$('f3Tinh').parentElement.style.display=cap==='xa'?'':'none';
+ const lab={tw:'Trung ương',tinh:'Tỉnh',xa:'Xã'}[cap];
+ $('cap3').innerHTML=`<b>${pl}</b> · Cấp ${lab}${cap==='xa'?' · '+$('f3Tinh').value:''}`;
+ const G=multi?[...h,'Tổng']:h;
+ let html=`<thead><tr class="grp"><th rowspan="2" style="text-align:left;border-left:0">STT</th><th rowspan="2" style="text-align:left">Đơn vị</th>${G.map(g=>`<th colspan="3">${g}</th>`).join('')}<th rowspan="2">Tỷ lệ</th></tr>
+ <tr class="grp">${G.map(()=>'<th>C</th><th>Đ</th><th>CX</th>').join('')}</tr></thead><tbody>`;
+ const cell=v=>`<td class="num"><span class="cnum" onclick="go1()">${v}</span></td>`;
+ const tot=h.map(()=>[0,0]);let TC=0,TD=0;
+ U3[cap].forEach((u,k)=>{let C=0,Dd=0,row='';h.forEach((g,j)=>{const [c,d]=num(u,g,pl);C+=c;Dd+=d;tot[j][0]+=c;tot[j][1]+=d;row+=cell(c)+cell(d)+cell(c-d)});
+  if(multi)row+=cell(C)+cell(Dd)+cell(C-Dd);TC+=C;TD+=Dd;
+  html+=`<tr><td>${k+1}</td><td>${u}</td>${row}<td class="num">${Math.round(Dd*100/C)}%</td></tr>`});
+ const tc=([c,d])=>`<td class="num">${c}</td><td class="num">${d}</td><td class="num">${c-d}</td>`;
+ html+=`<tr class="tot"><td></td><td>Tổng cộng</td>${tot.map(tc).join('')}${multi?tc([TC,TD]):''}<td class="num">${Math.round(TD*100/TC)}%</td></tr></tbody>`;
+ $('tb3').innerHTML=html;setStat(TC,TD)}
+/* Thống kê – vai trò Đơn vị: số liệu của chính đơn vị, theo Phụ lục × Hình thức xử lý (tính từ dữ liệu màn Văn bản cần xử lý) */
+function render3DV(){const g={};D.forEach(d=>{const k=d.pl+'|'+d.ht;g[k]=g[k]||{pl:d.pl,ht:d.ht,c:0,d:0};g[k].c++;if(d.tt==='Đã xử lý')g[k].d++});
+ const rows=Object.values(g).sort((a,b)=>a.pl.localeCompare(b.pl));
+ $('cap3').innerHTML='<b>Phường Tân Định</b> · Theo phụ lục và hình thức xử lý';
+ const cell=v=>`<td class="num"><span class="cnum" onclick="go1()">${v}</span></td>`;
+ let html=`<thead><tr><th>STT</th><th>Phụ lục</th><th>Hình thức xử lý</th><th class="num">Cần xử lý</th><th class="num">Đã xử lý</th><th class="num">Chưa xử lý</th><th>Tỷ lệ đã xử lý</th></tr></thead><tbody>`;
+ let C=0,Dd=0;rows.forEach((r,k)=>{C+=r.c;Dd+=r.d;const p=Math.round(r.d*100/r.c);
+  html+=`<tr><td>${k+1}</td><td>${r.pl}</td><td><span class="tag">${r.ht}</span></td>${cell(r.c)}${cell(r.d)}${cell(r.c-r.d)}<td><span class="bar"><i style="width:${p}%"></i></span>${p}%</td></tr>`});
+ html+=`<tr class="tot"><td></td><td colspan="2">Tổng cộng</td><td class="num">${C}</td><td class="num">${Dd}</td><td class="num">${C-Dd}</td><td>${C?Math.round(Dd*100/C):0}%</td></tr></tbody>`;
+ $('tb3').innerHTML=html;setStat(C,Dd)}
+function go1(){toast('Mở danh sách văn bản tương ứng (demo)')}
+fillHT();setRole('dv');
+(function(){const s=new URLSearchParams(location.search).get('s');if(!s)return;document.body.classList.add('emb');
+ if(s==='1'){setRole('dv');go(1)}else if(s==='2'){setRole('cq');go(2)}else{setRole('dv');go(3);$('embbar').classList.add('on')}})();
+</script>
+</body>
+</html>
