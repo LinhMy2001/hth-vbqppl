@@ -117,9 +117,8 @@ body.emb .hd,body.emb .sd{display:none}body.emb .wrap{min-height:100vh}
     <div class="it">Tra cứu dữ liệu rà soát</div>
     <div class="it new" style="color:#fff">Rà soát văn bản</div>
     <div class="sub">
-      <div class="it" id="m1" onclick="go(1)">Văn bản cần xử lý</div>
+      <div class="it" id="m1" onclick="go(1)">Theo dõi Văn bản cần xử lý</div>
       <div class="it" id="m3" onclick="go(3)">Thống kê</div>
-      <div class="it" id="m2" onclick="go(2)">Theo dõi Văn bản cần xử lý</div>
     </div>
     <div class="g">Hệ thống hóa VBQPPL <span>›</span></div>
   </div>
@@ -128,9 +127,9 @@ body.emb .hd,body.emb .sd{display:none}body.emb .wrap{min-height:100vh}
     <div class="embbar" id="embbar">Vai trò demo: <div class="role"><button id="eDV" onclick="setRole('dv');go(3)">Đơn vị rà soát</button><button id="eCQ" onclick="setRole('cq');go(3)">Cơ quan rà soát</button></div></div>
     <!-- ===== MÀN 1 ===== -->
     <div class="view" id="v1">
-      <div class="bc">Tổng rà soát VBQPPL / Rà soát văn bản / <b>Văn bản cần xử lý</b></div>
+      <div class="bc">Tổng rà soát VBQPPL / Rà soát văn bản / <b>Theo dõi Văn bản cần xử lý</b></div>
       <div class="card">
-        <div class="ttl">Văn bản cần xử lý <span class="info" data-tip="Danh sách lấy tự động từ Báo cáo Tổng rà soát được chọn của đơn vị (PL02, PL03, PL04, PL05): các văn bản có kết quả cần xử lý và hình thức xử lý. Đơn vị cập nhật Đã xử lý và văn bản xử lý.">i</span></div>
+        <div class="ttl">Theo dõi Văn bản cần xử lý <span class="info" data-tip="Danh sách lấy tự động từ Báo cáo Tổng rà soát được chọn của đơn vị (PL02, PL03, PL04, PL05): các văn bản có kết quả cần xử lý và hình thức xử lý. Đơn vị cập nhật Đã xử lý và văn bản xử lý.">i</span></div>
         <div class="fr">
           <div class="fi"><label>Báo cáo Tổng rà soát</label><select class="in" id="fDot" style="min-width:300px"><option>Báo cáo kết quả Tổng rà soát hệ thống VBQPPL</option></select></div>
           <div class="fi"><label>Phụ lục</label><select class="in" id="fPL" style="min-width:110px"><option value=""></option><option>PL02</option><option>PL03</option><option>PL04</option><option>PL05</option></select></div>
@@ -266,11 +265,11 @@ const DV=[['Phường Tân Định',40,25,'02/12/2026'],['Phường Bàn Cờ',1
 let sel=new Set(),role='dv',sortDesc=true;
 const $=id=>document.getElementById(id);
 function toast(m){const t=$('toast');t.innerHTML=m;t.style.display='block';clearTimeout(t._t);t._t=setTimeout(()=>t.style.display='none',2200)}
-function go(n){[1,2,3].forEach(i=>{$('v'+i).classList.toggle('on',i===n);$('m'+i).classList.toggle('on',i===n)});({1:render1,2:render2,3:render3})[n]()}
+function go(n){[1,2,3].forEach(i=>{$('v'+i).classList.toggle('on',i===n);$('m'+i)&&$('m'+i).classList.toggle('on',i===n)});({1:render1,2:render2,3:render3})[n]()}
 function setRole(r){role=r;$('rDV').classList.toggle('on',r==='dv');if($('eDV')){$('eDV').classList.toggle('on',r==='dv');$('eCQ').classList.toggle('on',r==='cq')}$('rCQ').classList.toggle('on',r==='cq');
  $('uname').textContent=r==='dv'?'Phường Tân Định':'Sở Tư pháp TP. Hồ Chí Minh';
- $('m1').style.display=r==='dv'?'':'none';$('m2').style.display=r==='cq'?'':'none';$('m3').style.display='';
- go(r==='dv'?1:2)}
+ $('m1').style.display=r==='dv'?'':'none';$('m3').style.display='';
+ go(r==='dv'?1:3)}
 /* màn 1 */
 function fillHT(){const s=new Set();Object.values(HT).flat().forEach(x=>s.add(x));$('fHT').innerHTML='<option value=""></option>'+[...s].map(x=>`<option>${x}</option>`).join('')}
 function filt(){const pl=$('fPL').value,ht=$('fHT').value,tt=$('fTT').value,kw=$('fKW').value.trim().toLowerCase();
